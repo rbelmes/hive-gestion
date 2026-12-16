@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Izadi · animación de portada</title>
+<style>html,body{margin:0;background:#0f2a20}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+/* Bucle perfecto de 8 s: todo movimiento usa periodos que dividen T. draw(t) dibuja el instante t (segundos). */
+const T = 8, W = 1920, H = 1080, TAU = Math.PI * 2;
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+let s = 20261215; const rnd = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+const GREENS = ['#2e8b57', '#3f9d63', '#5aae6e', '#7cbf6a', '#9bc95e', '#c9b458', '#d39a4a'];
+const bokeh = Array.from({ length: 26 }, () => ({ x: rnd() * W, y: rnd() * H, r: 40 + rnd() * 150, a: .03 + rnd() * .07, k: 1 + Math.floor(rnd() * 2), p: rnd() * TAU, dx: 20 + rnd() * 60, warm: rnd() < .35 }));
+const leaves = Array.from({ length: 34 }, () => {
+  const depth = rnd();
+  return { x: rnd() * W, y0: rnd(), size: 26 + depth * 70, depth, col: GREENS[Math.floor(rnd() * GREENS.length)], fall: 1, sway: 30 + rnd() * 90, ks: 1 + Math.floor(rnd() * 2), kr: (rnd() < .5 ? -1 : 1), p: rnd() * TAU, rot: rnd() * TAU };
+});
+const stems = Array.from({ length: 9 }, (_, i) => ({ x: (i + .5) * W / 9 + (rnd() - .5) * 120, h: 220 + rnd() * 320, p: rnd() * TAU, n: 4 + Math.floor(rnd() * 4) }));
+function leafPath(sz) {
+  g.beginPath(); g.moveTo(0, -sz);
+  g.bezierCurveTo(sz * .62, -sz * .55, sz * .55, sz * .5, 0, sz);
+  g.bezierCurveTo(-sz * .55, sz * .5, -sz * .62, -sz * .55, 0, -sz); g.closePath();
+}
+function drawLeaf(x, y, sz, rot, col, alpha, flip) {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(flip, 1); g.globalAlpha = alpha;
+  const gr = g.createLinearGradient(-sz * .5, -sz, sz * .5, sz); gr.addColorStop(0, col); gr.addColorStop(1, '#1f5e3c');
+  leafPath(sz); g.fillStyle = gr; g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = Math.max(1, sz * .04);
+  g.beginPath(); g.moveTo(0, -sz * .9); g.quadraticCurveTo(sz * .05, 0, 0, sz * 1.15); g.stroke();
+  g.lineWidth = Math.max(.8, sz * .025);
+  for (let i = -2; i <= 2; i++) { const yy = i * sz * .3; g.beginPath(); g.moveTo(0, yy); g.quadraticCurveTo(sz * .22, yy - sz * .12, sz * .38, yy - sz * .3); g.moveTo(0, yy); g.quadraticCurveTo(-sz * .22, yy - sz * .12, -sz * .38, yy - sz * .3); g.stroke(); }
+  g.restore();
+}
+function draw(t) {
+  const ph = t / T;
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#173d2c'); bg.addColorStop(.55, '#0f2a20'); bg.addColorStop(1, '#0a1f17');
+  g.globalAlpha = 1; g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const sun = g.createRadialGradient(W * .78 + Math.sin(TAU * ph) * 40, H * .18, 10, W * .78, H * .18, 900);
+  sun.addColorStop(0, 'rgba(240,214,140,.28)'); sun.addColorStop(1, 'rgba(240,214,140,0)'); g.fillStyle = sun; g.fillRect(0, 0, W, H);
+  for (const b of bokeh) {
+    const x = b.x + Math.sin(TAU * b.k * ph + b.p) * b.dx, y = b.y + Math.cos(TAU * b.k * ph + b.p) * b.dx * .5;
+    const rg = g.createRadialGradient(x, y, 0, x, y, b.r); const c = b.warm ? '240,210,140' : '160,220,170';
+    rg.addColorStop(0, `rgba(${c},${b.a * (0.8 + .2 * Math.sin(TAU * ph * b.k + b.p))})`); rg.addColorStop(1, `rgba(${c},0)`);
+    g.globalAlpha = 1; g.fillStyle = rg; g.beginPath(); g.arc(x, y, b.r, 0, TAU); g.fill();
+  }
+  // brotes que se mecen desde abajo
+  for (const st of stems) {
+    const sw = Math.sin(TAU * ph + st.p) * 28;
+    g.globalAlpha = .55; g.strokeStyle = '#2b6b45'; g.lineWidth = 5; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(st.x, H + 10); g.quadraticCurveTo(st.x + sw * .4, H - st.h * .5, st.x + sw, H - st.h); g.stroke();
+    for (let i = 1; i <= st.n; i++) {
+      const u = i / (st.n + .5), px = st.x + sw * u * u, py = H + 10 - (st.h + 10) * u, side = i % 2 ? 1 : -1;
+      drawLeaf(px + side * 22, py, 26 + 10 * (1 - u), side * (0.9 + .15 * Math.sin(TAU * ph + st.p + i)), '#3f9d63', .5, side);
+    }
+  }
+  // hojas que caen (una vuelta de pantalla por ciclo = bucle perfecto)
+  const sorted = leaves.slice().sort((a, b) => a.depth - b.depth);
+  for (const L of sorted) {
+    const span = H + 240, y = ((L.y0 + ph * L.fall) % 1) * span - 120;
+    const x = L.x + Math.sin(TAU * L.ks * ph + L.p) * L.sway;
+    const rot = L.rot + L.kr * TAU * ph + Math.sin(TAU * 2 * ph + L.p) * .35;
+    const flip = Math.cos(TAU * L.ks * ph + L.p);
+    drawLeaf(x, y, L.size, rot, L.col, .35 + L.depth * .55, Math.abs(flip) < .15 ? .15 * Math.sign(flip || 1) : flip);
+  }
+  const vg = g.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * 1.05);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)'); g.globalAlpha = 1; g.fillStyle = vg; g.fillRect(0, 0, W, H);
+}
+draw(0);
+</script></body></html>

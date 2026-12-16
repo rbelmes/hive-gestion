@@ -1,0 +1,22 @@
+// Runs the browser generator in Node to check volumes and business numbers.
+import { createRequire } from 'module';
+import path from 'path';
+import fs from 'fs';
+const require = createRequire(import.meta.url);
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+const initSqlJs = require(path.join(root, 'js/vendor/sql-wasm.js'));
+globalThis.IZ = {};
+for (const f of ['core.js', 'catalog.js', 'seed.js']) (0, eval)(fs.readFileSync(path.join(root, 'js', f), 'utf8'));
+const SQL = await initSqlJs({ locateFile: (f) => path.join(root, 'js/vendor', f) });
+const t0 = Date.now();
+const db = await IZ.generateDatabase(SQL, { asOf: process.argv[2] || '2026-12-15' });
+console.log('generation ms', Date.now() - t0);
+const q = (s) => { const r = db.exec(s); return r.length ? r[0].values : []; };
+for (const t of ['categories','suppliers','products','customers','employees','absences','campaigns','sales','sale_items','purchase_orders','purchase_items','stock_movements','expenses','web_traffic']) console.log(t, q(`select count(*) from ${t}`)[0][0]);
+console.log('by year/channel', q(`select substr(day,1,4) y, channel, count(*), round(sum(total)), round(sum(net)), round(100*(1-sum(cost)/sum(net)),1) from sales group by 1,2`));
+console.log('avg ticket', q(`select channel, round(avg(total),2), round(avg(items),2) from sales group by 1`));
+console.log('expenses by cat 2025', q(`select category, round(sum(net)) from expenses where day like '2025%' group by 1 order by 2 desc`));
+console.log('stock status', q(`select status, count(*), round(sum(stock_value)) from v_stock group by 1`));
+console.log('po status', q(`select status, count(*) from purchase_orders group by 1`));
+console.log('campaign roas', q(`select c.channel, round(sum(c.spend)), round((select sum(total) from sales s where s.campaign_id in (select id from campaigns c2 where c2.channel=c.channel))) from campaigns c group by 1`));
+const bytes = db.export(); console.log('db MB', (bytes.length/1e6).toFixed(1));

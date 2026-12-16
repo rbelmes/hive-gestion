@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Hive · animación de portada</title>
+<style>html,body{margin:0;background:#15171b}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+/* Bucle perfecto de 8 s: todos los movimientos usan múltiplos enteros de 2π·t/T. draw(t) dibuja el instante t (s). */
+const T = 8, W = 1920, H = 1080, TAU = Math.PI * 2;
+const g = document.getElementById('c').getContext('2d');
+let s = 777; const rnd = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+const R = 46, HX = Math.sqrt(3) * R, VY = 1.5 * R;
+const cells = [];
+for (let row = -1; row * VY < H + R * 2; row++) for (let col = -1; col * HX < W + HX; col++) {
+  const x = col * HX + (row % 2 ? HX / 2 : 0), y = row * VY;
+  cells.push({ x, y, p: rnd() * TAU, k: 1 + Math.floor(rnd() * 2), lit: rnd() < .09, warm: rnd() < .25 });
+}
+// pulsos que recorren la colmena: centro fijo, radio crece una vez por ciclo
+const pulses = [{ x: W * .28, y: H * .62, o: 0 }, { x: W * .76, y: H * .3, o: .5 }];
+function hex(x, y, r) { g.beginPath(); for (let i = 0; i < 6; i++) { const a = TAU / 6 * i + Math.PI / 6; const px = x + r * Math.cos(a), py = y + r * Math.sin(a); i ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); }
+function draw(t) {
+  const ph = t / T;
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#1d2128'); bg.addColorStop(1, '#0f1114');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const glow = g.createRadialGradient(W * .5 + Math.cos(TAU * ph) * 160, H * .45 + Math.sin(TAU * ph) * 60, 20, W * .5, H * .45, 1000);
+  glow.addColorStop(0, 'rgba(91,141,239,.22)'); glow.addColorStop(1, 'rgba(91,141,239,0)'); g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  const maxD = Math.hypot(W, H);
+  for (const c of cells) {
+    let wave = 0;
+    for (const P of pulses) {
+      const rad = ((ph + P.o) % 1) * maxD * .9, d = Math.hypot(c.x - P.x, c.y - P.y);
+      wave = Math.max(wave, Math.exp(-Math.pow((d - rad) / 90, 2)) * (1 - ((ph + P.o) % 1) * .6));
+    }
+    const breathe = .5 + .5 * Math.sin(TAU * c.k * ph + c.p);
+    const r = R * (.86 + .04 * breathe);
+    hex(c.x, c.y, r);
+    const fillA = .035 + wave * .16 + (c.lit ? .10 + .18 * breathe : 0);
+    g.fillStyle = c.lit && c.warm ? `rgba(224,166,78,${fillA})` : `rgba(91,141,239,${fillA})`; g.fill();
+    g.lineWidth = 1.5; g.strokeStyle = `rgba(150,175,225,${.07 + wave * .35 + (c.lit ? .15 * breathe : 0)})`; g.stroke();
+  }
+  // tres hexágonos del logo flotando, como "abejas" de datos
+  for (let i = 0; i < 14; i++) {
+    const a = TAU * (ph * (i % 2 ? 1 : -1) + i / 14), rr = 330 + 120 * Math.sin(TAU * 2 * ph + i);
+    const x = W / 2 + Math.cos(a) * rr * 1.7, y = H / 2 + Math.sin(a) * rr * .85;
+    hex(x, y, 7 + (i % 3) * 3); g.fillStyle = `rgba(160,190,250,${.25 + .2 * Math.sin(TAU * ph + i)})`; g.fill();
+  }
+  const vg = g.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * 1.05);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+}
+draw(0);
+</script></body></html>

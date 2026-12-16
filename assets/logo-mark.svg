@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Izadi">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a8dcb9"/>
+      <stop offset="1" stop-color="#2e8b57"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(38 32 32)">
+    <path d="M32 4C49 13 55 33 32 60 9 33 15 13 32 4Z" fill="url(#g)"/>
+    <path d="M32 12V54M32 26l-8-6M32 34l9-7M32 42l-8-6" stroke="#173b2d" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

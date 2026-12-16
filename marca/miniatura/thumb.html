@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Nunito;src:url(../../assets/fonts/nunito-latin-800-normal.woff2) format("woff2");font-weight:800}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:627px;overflow:hidden;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.card{position:relative;width:1200px;height:627px;display:flex;overflow:hidden;background:linear-gradient(150deg,#1d2128,#0f1114);color:#eef1f6}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(700px 460px at 10% 6%,rgba(91,141,239,.30),transparent 70%),radial-gradient(760px 520px at 92% 96%,rgba(46,139,87,.30),transparent 70%)}
+.text{position:relative;z-index:2;width:560px;padding:60px 0 54px 64px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:18px}
+.brand img{height:58px}
+.brand .bt{display:flex;flex-direction:column;gap:8px;padding-left:18px;border-left:1px solid rgba(255,255,255,.25)}
+.brand b{font-weight:600;font-size:40px;letter-spacing:.28em;line-height:1}
+.brand small{font-size:16px;color:#aab3c2}
+h1{font-size:42px;line-height:1.06;font-weight:750;letter-spacing:-.02em;margin:26px 0 14px}
+.sub{font-size:20px;line-height:1.36;font-weight:500;color:#b4bdcc}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.chip{font-size:15px;font-weight:600;padding:7px 13px;border-radius:7px;background:rgba(91,141,239,.18);color:#d3e0fb;border:1px solid rgba(91,141,239,.5)}
+.chip.alt{background:rgba(46,139,87,.2);color:#cdebd5;border-color:rgba(90,174,110,.5)}
+.url{margin-top:auto;font-size:22px;font-weight:650;display:flex;align-items:center;gap:10px;color:#9dbaf5}
+.url .dot{width:10px;height:10px;border-radius:50%;background:#5b8def}
+.shot{position:absolute;z-index:1;right:-80px;top:82px;width:650px;border-radius:14px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08)}
+.shot .bar{height:30px;display:flex;align-items:center;gap:7px;padding:0 13px;background:#2a2e35}
+.shot .bar i{width:10px;height:10px;border-radius:50%;display:block;background:#454b55}
+.shot img{display:block;width:100%}
+</style></head>
+<body>
+<div class="card">
+  <div class="text">
+    <div class="brand"><img src="hive-mark.svg" alt=""><span class="bt"><b>HIVE</b><small>Gestión</small></span></div>
+    <h1>Plataforma de gestión para dueños de pymes</h1>
+    <div class="sub">Demo con Izadi, tienda gourmet natural de Bilbao: ventas, stock editable, compras, clientes, marketing, equipo y finanzas, con consulta SQL sobre 160.000 ventas.</div>
+    <div class="chips"><span class="chip">SQLite</span><span class="chip">ECharts</span><span class="chip alt">ES / EN</span><span class="chip alt">Datos ficticios</span></div>
+    <div class="url"><span class="dot"></span>rbelmes.github.io/hive-gestion</div>
+  </div>
+  <div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="shot.jpg"></div>
+</div>
+</body></html>
