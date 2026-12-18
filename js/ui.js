@@ -6,6 +6,8 @@
 
   /* Simple 24×24 stroke icons drawn for this project. */
   const P = {
+    chat: '<path d="M4 5.5h16v10H9.5L5 19.5v-4H4Z"/><path d="M8 9.5h8"/><path d="M8 12.5h5"/>',
+    send: '<path d="M4 12 20 4l-4.5 16-3.5-6.5Z"/><path d="m12 13.5 8-9.5"/>',
     home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
     sales: '<path d="M4 19h16"/><path d="M6 16v-5"/><path d="M11 16V7"/><path d="M16 16v-8"/><path d="m5 8 5-4 4 3 5-3"/>',
     stock: '<path d="M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16Z"/><path d="M3.5 8 12 12.5 20.5 8"/><path d="M12 12.5v8"/>',

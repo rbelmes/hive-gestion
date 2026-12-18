@@ -5,7 +5,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.NODE_PATH + '/pl
 const base = process.argv[2] || 'http://localhost:8080/';
 const out = process.argv[3] || '/tmp/izadi-shots';
 import fs from 'fs'; fs.mkdirSync(out, { recursive: true });
-const views = ['home', 'sales', 'stock', 'suppliers', 'customers', 'marketing', 'team', 'finance', 'insights', 'sql'];
+const views = ['home', 'sales', 'stock', 'suppliers', 'customers', 'marketing', 'team', 'finance', 'insights', 'ask', 'sql'];
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const page = await ctx.newPage();

@@ -102,6 +102,9 @@ SELECT mes, ROUND(ventas) AS ventas,
 FROM m ORDER BY mes DESC LIMIT 24;`]
   ];
 
+  /* Open the console with a query already written (used by «Pregúntale a tu tienda») */
+  IZ.sqlOpen = function (sql) { lastSql = sql; if (location.hash === '#/sql') IZ.refresh(); else location.hash = '#/sql'; };
+
   IZ.views.sql = {
     filters: false,
     sub: () => t('sqlSub'),

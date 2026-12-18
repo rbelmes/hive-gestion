@@ -25,6 +25,7 @@ Hive es también el nombre de mi demo de RRHH ([hiveportfolio](https://github.co
 | **Empleados** | Plantilla, coste laboral, ventas por dependiente, carga de trabajo por hora y próximas ausencias. |
 | **Finanzas** | Cuenta de resultados, EBITDA, punto de equilibrio, gastos por categoría y estimación trimestral de IVA (modelo 303). |
 | **Recomendaciones** | 13 reglas automáticas con acción directa (pedir a un proveedor, revisar una campaña…) y un semáforo de 8 indicadores. |
+| **Pregúntale a tu tienda** | Un asistente de chat: preguntas con tus palabras («¿cuánto aceite me queda?», «ventas online de noviembre», «¿y el año pasado?») y responde con el dato, una tabla o un gráfico, la consulta SQL que usó y botones que abren el formulario que toca (pedir al proveedor, ajustar stock…). |
 | **Consulta SQL** | Consola SQL sobre toda la base: 10 consultas de ejemplo (cohortes, funciones de ventana, productos que se compran juntos…), explorador del esquema y exportación a CSV. |
 
 Todo funciona en **español e inglés** (selector en la portada y en la barra superior) y se adapta al móvil.
@@ -47,7 +48,13 @@ La generación usa una semilla fija, así que los datos son siempre coherentes: 
 | ![Stock](docs/capturas/stock.jpg) | ![Proveedores](docs/capturas/suppliers.jpg) |
 | ![Clientes](docs/capturas/customers.jpg) | ![Marketing](docs/capturas/marketing.jpg) |
 | ![Finanzas](docs/capturas/finance.jpg) | ![Recomendaciones](docs/capturas/insights.jpg) |
-| ![Consulta SQL](docs/capturas/sql.jpg) | |
+| ![Pregúntale a tu tienda](docs/capturas/preguntale.jpg) | ![Consulta SQL](docs/capturas/sql.jpg) |
+
+## Pregúntale a tu tienda
+
+Entiende 38 tipos de pregunta sobre stock, ventas, productos, clientes, proveedores y pedidos, marketing, equipo y finanzas, en español y en inglés. Reconoce productos, categorías, proveedores, personas, fechas («ayer», «el mes pasado», «marzo de 2025», «los últimos 3 meses», «Navidad») y canal (tienda física u online), y recuerda el tema para preguntas de seguimiento.
+
+Esta versión **no usa IA**: es un motor de reglas que convierte la pregunta en consultas SQL de solo lectura sobre la base del navegador. No necesita servidor ni claves. El motor está separado de la pantalla (`IZ.assistant.setEngine`), así que más adelante se puede cambiar por un modelo de lenguaje detrás de un servidor sin rehacer la interfaz. El asistente nunca cambia datos por su cuenta: sus botones abren los formularios de siempre.
 
 ## Tecnología
 
@@ -75,6 +82,10 @@ export NODE_PATH=$(npm root -g)
 node tools/test/gen-node.mjs   # genera la base en Node y muestra cifras de control
 node tools/test/smoke.mjs      # abre todas las secciones en ES y EN, busca errores y traducciones que falten
 node tools/test/flows.mjs      # registra una venta, ajusta stock, crea un producto, crea y recibe un pedido, prueba la consola SQL
+node tools/test/cover.mjs      # portada, elegir negocio y volver con «Cambiar»
+node tools/test/ask.mjs        # 142 formas de preguntar (ES y EN) y el tipo de respuesta esperado
+node tools/test/ask-audit.mjs  # cifras del asistente contra SQL escrito aparte y que todo el SQL mostrado se ejecute
+node tools/test/ask-ui.mjs     # chat: sugerencias, seguimiento, botones, SQL, recarga, idioma y móvil
 ```
 
 ## Portfolio

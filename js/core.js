@@ -7,7 +7,7 @@
   IZ.views = IZ.views || {};
   IZ.BRAND = {
     name: 'Hive Gestión', tenant: 'Izadi',
-    version: '1.1.0',
+    version: '1.2.0',
     city: 'Bilbao',
     storageKey: 'izadi_db_v1', // bump to force a fresh database for everyone
     langKey: 'izadi_lang'

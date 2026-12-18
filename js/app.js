@@ -5,8 +5,8 @@
   const el = IZ.el, t = IZ.t, D = IZ.date;
 
   IZ.views = IZ.views || {};
-  IZ.NAV = ['home', 'sales', 'stock', 'suppliers', 'customers', 'marketing', 'team', 'finance', '-', 'insights', 'sql'];
-  const ICON = { home: 'home', sales: 'sales', stock: 'stock', suppliers: 'suppliers', customers: 'customers', marketing: 'marketing', team: 'team', finance: 'finance', insights: 'insights', sql: 'sql' };
+  IZ.NAV = ['home', 'sales', 'stock', 'suppliers', 'customers', 'marketing', 'team', 'finance', '-', 'insights', 'ask', 'sql'];
+  const ICON = { home: 'home', sales: 'sales', stock: 'stock', suppliers: 'suppliers', customers: 'customers', marketing: 'marketing', team: 'team', finance: 'finance', insights: 'insights', ask: 'chat', sql: 'sql' };
 
   IZ.state = { period: '12m', channel: 'all', view: 'home' };
   try { const s = JSON.parse(sessionStorage.getItem('izadi_state') || '{}'); if (s.period) IZ.state.period = s.period; if (s.channel) IZ.state.channel = s.channel; } catch (e) { /* ignore */ }
